@@ -44,6 +44,11 @@ export interface SandboxOptions {
    */
   deniedPaths: string[];
   /**
+   * Additional Mach service names allowed for `mach-lookup` in the macOS
+   * Seatbelt profile (trusted policy only). Ignored on Linux.
+   */
+  machServiceAllowlist: string[];
+  /**
    * Exact commands (or `prefix *` patterns) that run outside the sandbox
    * (trusted policy only). A command containing shell metacharacters never
    * matches.
@@ -88,6 +93,8 @@ export interface LinuxProfileInput {
 export interface DarwinProfileInput extends LinuxProfileInput {
   /** Synthetic home inside the sandbox. */
   home: string;
+  /** Extra Mach services allowed for mach-lookup. */
+  machServiceAllowlist?: string[];
 }
 
 export const DEFAULT_OPTIONS: SandboxOptions = {
@@ -101,6 +108,7 @@ export const DEFAULT_OPTIONS: SandboxOptions = {
   webfetch: "allow",
   webfetchAllowlist: [],
   deniedPaths: [],
+  machServiceAllowlist: [],
   unsandboxedCommands: [],
 };
 

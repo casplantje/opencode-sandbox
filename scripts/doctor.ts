@@ -108,6 +108,7 @@ function policySummary(options: SandboxOptions) {
     toolGuard: options.toolGuard,
     webfetch: options.webfetch,
     webfetchAllowlist: options.webfetchAllowlist,
+    machServiceAllowlist: options.machServiceAllowlist,
     shell: options.shell,
     writablePaths: options.writablePaths,
     readablePaths: options.readablePaths,
@@ -225,6 +226,7 @@ async function main(): Promise<number> {
     console.log(
       `mounts: writable=${policy.options.writablePaths.length}, readable=${policy.options.readablePaths.length}, ` +
         `passEnv=${policy.options.passEnv.length}, denied=${deniedCount}, protected=${protectedCount}, ` +
+        `machServices=${policy.options.machServiceAllowlist.length}, ` +
         `unsandboxed=${policy.options.unsandboxedCommands.length}`
     );
     console.log(`shell: ${policy.options.shell}`);

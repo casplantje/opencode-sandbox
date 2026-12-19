@@ -226,6 +226,7 @@ export async function createLegacyServer(
     toolGuard: toolGuardLabel,
     webfetch: webfetchLabel,
     webfetchAllowlist: options.webfetchAllowlist.length,
+    machServiceAllowlist: options.machServiceAllowlist.length,
     workspace: layout.workspace,
     protectedPaths: layout.protectedPaths.length,
     deniedPaths: layout.deniedPaths.length,

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **macOS Mach service allowlist.** Added the trusted-policy option
+  `machServiceAllowlist` for additional `mach-lookup` `global-name` rules in the
+  macOS Seatbelt profile. It appends to the fixed baseline, is capped by the
+  system policy, and is ignored with a warning when set in repository plugin
+  options.
+
 ## 0.4.1 — browser limits on macOS
 
 - **Documented macOS browser limits.** README and SECURITY now state that the

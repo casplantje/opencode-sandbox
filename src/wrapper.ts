@@ -230,6 +230,7 @@ export async function prepareRuntime(
         passEnv: options.passEnv,
         shell: options.shell,
         env: process.env,
+        machServiceAllowlist: options.machServiceAllowlist,
       });
       fs.writeFileSync(profilePath, profile, { mode: 0o600, flag: "wx" });
       script = darwinScript(
@@ -242,6 +243,7 @@ export async function prepareRuntime(
           passEnv: options.passEnv,
           shell: options.shell,
           env: process.env,
+          machServiceAllowlist: options.machServiceAllowlist,
         })
       );
     }

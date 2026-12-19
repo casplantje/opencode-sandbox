@@ -13,6 +13,7 @@ describe("parseOptions", () => {
     expect(options.toolGuard).toBe("enforce");
     expect(options.webfetch).toBe("allow");
     expect(options.webfetchAllowlist).toEqual([]);
+    expect(options.machServiceAllowlist).toEqual([]);
     expect(path.isAbsolute(options.shell)).toBe(true);
   });
 
@@ -28,6 +29,7 @@ describe("parseOptions", () => {
         toolGuard: "enforce",
         webfetch: "deny",
         webfetchAllowlist: ["Example.COM", "*.example.com", ".api.example.com"],
+        machServiceAllowlist: ["com.apple.test@Uv3", " com.apple.other "],
       },
       "/tmp/project"
     );
@@ -44,6 +46,37 @@ describe("parseOptions", () => {
       "*.example.com",
       "*.api.example.com",
     ]);
+    expect(options.machServiceAllowlist).toEqual(["com.apple.test@Uv3", "com.apple.other"]);
+  });
+
+  test("rejects malformed Mach service names", () => {
+    expect(() => parseOptions({ machServiceAllowlist: "com.apple.test" }, "/tmp/project")).toThrow(
+      /array of Mach service names/
+    );
+    for (const value of ["", "com.apple.test service", 'com.apple.test")', "com.apple.\ntest"]) {
+      expect(() => parseOptions({ machServiceAllowlist: [value] }, "/tmp/project")).toThrow(
+        /not a valid Mach service name/
+      );
+    }
+  });
+
+  test("fails closed for a malformed Mach service allowlist", () => {
+    const parsed = parseOptionsSafe(
+      {
+        machServiceAllowlist: ["com.apple.good", "not a service"],
+      },
+      "/tmp/project"
+    );
+    expect(parsed.errors).toEqual([
+      "machServiceAllowlist entry 2 is not a valid Mach service name",
+    ]);
+    expect(parsed.options.machServiceAllowlist).toEqual(["com.apple.good"]);
+
+    const nonArray = parseOptionsSafe({ machServiceAllowlist: "com.apple.good" }, "/tmp/project");
+    expect(nonArray.errors).toEqual([
+      "machServiceAllowlist must be an array of Mach service names",
+    ]);
+    expect(nonArray.options.machServiceAllowlist).toEqual([]);
   });
 
   test("accepts toolGuard off when no webfetch policy is configured", () => {

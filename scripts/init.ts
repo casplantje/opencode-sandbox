@@ -335,6 +335,11 @@ export function validatePolicy(
   if (parsed.options.writablePaths.length > 0) {
     warnings.push("writablePaths are writable by sandboxed commands");
   }
+  if (parsed.options.machServiceAllowlist.length > 0) {
+    warnings.push(
+      "machServiceAllowlist allows sandboxed commands to look up additional Mach services on macOS"
+    );
+  }
   return { policy, warnings, writablePaths: parsed.options.writablePaths };
 }
 
@@ -652,6 +657,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         `writable=${effective.options.writablePaths.length}, ` +
         `readable=${effective.options.readablePaths.length}, ` +
         `passEnv=${effective.options.passEnv.length}, ` +
+        `machServices=${effective.options.machServiceAllowlist.length}, ` +
         `denied=${effective.options.deniedPaths.length}`
     );
     for (const error of effective.errors) console.warn(`init: warning: policy: ${error}`);

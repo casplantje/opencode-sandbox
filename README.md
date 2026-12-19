@@ -200,7 +200,7 @@ defaults (deny network, enforce, cleared env)
 ```
 
 A `network: "allow"`, `mode: "permissive"`, `toolGuard: "off"`, `writablePaths`,
-`readablePaths`, `passEnv`, `shell`, `deniedPaths`, or
+`readablePaths`, `passEnv`, `shell`, `deniedPaths`, `machServiceAllowlist`, or
 `unsandboxedCommands` in a repository's `opencode.json` is ignored with a
 warning. To use one, put it in the trusted file.
 
@@ -264,6 +264,7 @@ real directory; it is rejected at setup.
 | `webfetch` | `"allow" \| "deny"` | `"allow"` | `deny` blocks every `webfetch` call. Requires `toolGuard: "enforce"`. |
 | `webfetchAllowlist` | `string[]` | `[]` | If non-empty, only these hostnames are allowed. `*.example.com` matches the apex and subdomains. The `webfetch` tool checks every redirect through the same hook on V2; `image_generate` checks only its initial image URL. Requires `toolGuard: "enforce"`. |
 | `deniedPaths` | `string[]` | `[]` | Paths hidden from the sandbox. Existing files are masked (including files in system roots such as `/etc/hosts`), existing directories become empty tmpfs mounts (writes there are ephemeral), and the tool guard denies reads and writes, including missing paths resolved through the nearest existing ancestor and broken final symlink targets. Relative paths resolve against the workspace. On Linux a missing or broken target cannot be masked until it exists; the tool guard still denies it. Trusted policy only. |
+| `machServiceAllowlist` | `string[]` | `[]` | Additional Mach service names allowed by `mach-lookup` in the macOS Seatbelt profile. Each entry is emitted as a `global-name` rule alongside the fixed baseline. Has no effect on Linux. Trusted policy only. |
 | `unsandboxedCommands` | `string[]` | `[]` | Exact commands or `prefix *` patterns that run outside the sandbox. A `prefix *` pattern authorizes **all arguments** of that command, and the command runs with the host environment and cwd; keep entries exact where possible. The matcher rejects `;`, `&`, `\|`, backtick, `$`, `(`, `)`, `<`, `>`, and newlines, so an entry cannot authorize a chained command. Logged in `OSB_TRACE` by pattern index. Trusted policy only. |
 
 Plugin options (the `options` object on the plugin entry) are still accepted
@@ -349,6 +350,10 @@ at setup.
   missing-path residual. If you symlink a Git
   hook into the workspace, that target is writable by the sandbox; keep hook
   targets outside the workspace.
+- **Mach services (macOS)**: the Seatbelt profile allows a fixed baseline of
+  `mach-lookup` names plus DNS/TLS services when network is allowed. Trusted
+  `machServiceAllowlist` entries add explicit `global-name` rules; it does not
+  grant `mach-register`. Ignored on Linux.
 - **Denied paths**: files listed in `deniedPaths` are masked (empty on Linux,
   denied on macOS), directories become empty, and the tool guard denies reads
   and writes. Use it for `.env`, `secrets/` or other workspace credentials.
@@ -421,9 +426,10 @@ skips the guard only when the shell sandbox itself cannot be installed.
 - The kernel: this is isolation, not virtualization.
 - The workspace contents: a malicious `package.json` script is sandboxed when
   it runs through the shell, but the files themselves are trusted input.
-- `network: "allow"`, `writablePaths`, `readablePaths`, `passEnv` and
-  `unsandboxedCommands` widen the boundary by explicit user decision in the
-  trusted policy. A repository config cannot set them.
+- `network: "allow"`, `writablePaths`, `readablePaths`, `passEnv`,
+  `machServiceAllowlist` and `unsandboxedCommands` widen the boundary by
+  explicit user decision in the trusted policy. A repository config cannot set
+  them.
 - V1 `webfetch` redirects: the V1 adapter checks the initial URL only.
 - OpenCode management tools that do not assert a permission, such as
   `worktree_create` and `session_move`, remain outside the tool policy.

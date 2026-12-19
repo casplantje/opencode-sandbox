@@ -15,7 +15,7 @@ The product **is** the boundary. Treat every claim here as load-bearing.
 - **Trusted policy outside the workspace.** Security-widening settings
   (`network: "allow"`, `mode: "permissive"`, `toolGuard: "off"`,
   `writablePaths`, `readablePaths`, `passEnv`, `shell`, `deniedPaths`,
-  `unsandboxedCommands`) are read only from
+  `machServiceAllowlist`, `unsandboxedCommands`) are read only from
   `$OPENCODE_CONFIG_DIR/opencode-sandbox.json` (default
   `~/.config/opencode/opencode-sandbox.json`) or the root-owned system file.
   A repository's `opencode.json` can only tighten the result. Trusted files
@@ -275,7 +275,10 @@ a non-empty `webfetchAllowlist` when exfiltration is in scope.
 - macOS read access is allowlisted to the system runtime, workspace, synthetic
   home and explicit readable paths; metadata (`stat`) is allowed
   globally so path resolution works. File contents outside the allowlist are
-  denied. Host temp dirs are not visible; writes are limited to the workspace,
+  denied. `machServiceAllowlist` (trusted policy only) adds explicit
+  `mach-lookup` services to the fixed baseline; it does not allow
+  `mach-register` or broader IOKit access. Host temp dirs are not visible;
+  writes are limited to the workspace,
   synthetic home (including its tmp) and explicit writable paths. `TMPDIR`
   points at the synthetic home temp. The allowlist includes read-only system trees such as `/Library`,
   `/private/var/db`, `/opt` and `/usr/local`; they are not the host home, but

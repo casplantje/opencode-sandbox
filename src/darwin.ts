@@ -74,6 +74,35 @@ export const DARWIN_SYSTEM_READ = [
 
 const DEV_WRITE = ["/dev/null", "/dev/tty", "/dev/stdout", "/dev/stderr", "/dev/dtracehelper"];
 
+const DARWIN_MACH_LOOKUP = [
+  "com.apple.audio.systemsoundserver",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.FontObjectsServer",
+  "com.apple.fonts",
+  "com.apple.logd",
+  "com.apple.lsd.mapdb",
+  "com.apple.PowerManagement.control",
+  "com.apple.system.logger",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.system.opendirectoryd.membership",
+  "com.apple.bsd.dirhelper",
+  "com.apple.securityd.xpc",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.SecurityServer",
+] as const;
+
+const DARWIN_NETWORK_MACH_LOOKUP = [
+  "com.apple.networkd",
+  "com.apple.networkd.settings",
+  "com.apple.SystemConfiguration.configd",
+  "com.apple.SystemConfiguration.DNSConfiguration",
+  "com.apple.dnssd.service",
+  "com.apple.TrustEvaluationAgent",
+  "com.apple.trustd",
+  "com.apple.trustd.agent",
+] as const;
+
 function literal(value: string): string {
   return JSON.stringify(value);
 }
@@ -177,6 +206,9 @@ function writeRules(input: DarwinProfileInput): WriteRule[] {
 export function buildDarwinProfile(input: DarwinProfileInput): string {
   const reads = readRoots(input);
   const writes = writeRules(input);
+  const extraMachServices = [...new Set(input.machServiceAllowlist ?? [])].filter(
+    (name) => !(DARWIN_MACH_LOOKUP as readonly string[]).includes(name)
+  );
   const rules: string[] = [
     "(version 1)",
     "(deny default)",
@@ -196,21 +228,8 @@ export function buildDarwinProfile(input: DarwinProfileInput): string {
     '  (sysctl-name "kern.procargs2")',
     ")",
     "(allow mach-lookup",
-    '  (global-name "com.apple.audio.systemsoundserver")',
-    '  (global-name "com.apple.distributed_notifications@Uv3")',
-    '  (global-name "com.apple.FontObjectsServer")',
-    '  (global-name "com.apple.fonts")',
-    '  (global-name "com.apple.logd")',
-    '  (global-name "com.apple.lsd.mapdb")',
-    '  (global-name "com.apple.PowerManagement.control")',
-    '  (global-name "com.apple.system.logger")',
-    '  (global-name "com.apple.system.notification_center")',
-    '  (global-name "com.apple.system.opendirectoryd.libinfo")',
-    '  (global-name "com.apple.system.opendirectoryd.membership")',
-    '  (global-name "com.apple.bsd.dirhelper")',
-    '  (global-name "com.apple.securityd.xpc")',
-    '  (global-name "com.apple.coreservices.launchservicesd")',
-    '  (global-name "com.apple.SecurityServer")',
+    ...DARWIN_MACH_LOOKUP.map((name) => `  (global-name ${literal(name)})`),
+    ...extraMachServices.map((name) => `  (global-name ${literal(name)})`),
     ")",
     "(allow system-socket (require-all (socket-domain AF_SYSTEM) (socket-protocol 2)))",
     "(allow iokit-open",
@@ -316,14 +335,7 @@ export function buildDarwinProfile(input: DarwinProfileInput): string {
       "",
       "; Network explicitly allowed: DNS and TLS Mach services",
       "(allow mach-lookup",
-      '  (global-name "com.apple.networkd")',
-      '  (global-name "com.apple.networkd.settings")',
-      '  (global-name "com.apple.SystemConfiguration.configd")',
-      '  (global-name "com.apple.SystemConfiguration.DNSConfiguration")',
-      '  (global-name "com.apple.dnssd.service")',
-      '  (global-name "com.apple.TrustEvaluationAgent")',
-      '  (global-name "com.apple.trustd")',
-      '  (global-name "com.apple.trustd.agent")',
+      ...DARWIN_NETWORK_MACH_LOOKUP.map((name) => `  (global-name ${literal(name)})`),
       ")",
       "(allow network*)"
     );

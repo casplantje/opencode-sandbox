@@ -19,6 +19,7 @@ function inputFor(
     home,
     network: "deny",
     passEnv: [],
+    machServiceAllowlist: [],
     shell: "/bin/bash",
     env: { PATH: "/usr/bin:/bin", TERM: "xterm" },
     ...overrides,
@@ -79,6 +80,29 @@ describe("buildDarwinProfile", () => {
       const profile = buildDarwinProfile(inputFor(dir, home));
       expect(profile).not.toContain(os.homedir());
       expect(profile).not.toContain(".ssh");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  test("adds custom Mach lookup services only when allowlisted", () => {
+    const dir = tempDir();
+    const home = tempDir("osb-home-");
+    try {
+      const base = buildDarwinProfile(inputFor(dir, home));
+      expect(base).not.toContain("com.example.custom");
+      const profile = buildDarwinProfile(
+        inputFor(dir, home, {
+          machServiceAllowlist: ["com.example.custom", "com.apple.fonts"],
+        })
+      );
+      expect(profile).toContain('(global-name "com.example.custom")');
+      expect(profile).toContain('(global-name "com.apple.fonts")');
+      const start = profile.indexOf("(allow mach-lookup");
+      const end = profile.indexOf("\n)", start);
+      expect(profile.slice(start, end)).toContain('(global-name "com.example.custom")');
+      expect(profile.split('(global-name "com.apple.fonts")').length).toBe(2);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
       fs.rmSync(home, { recursive: true, force: true });

@@ -83,6 +83,7 @@ describe("resolveEffectiveOptions", () => {
         readablePaths: [path.join(os.homedir(), ".ssh")],
         passEnv: ["TOKEN"],
         deniedPaths: [".env"],
+        machServiceAllowlist: ["com.example.custom"],
         unsandboxedCommands: ["git push *"],
         shell: "/bin/false",
       });
@@ -95,6 +96,7 @@ describe("resolveEffectiveOptions", () => {
       expect(warnings).toContain("readablePaths");
       expect(warnings).toContain("passEnv");
       expect(warnings).toContain("deniedPaths");
+      expect(warnings).toContain("machServiceAllowlist");
       expect(warnings).toContain("unsandboxedCommands");
       expect(warnings).toContain("shell");
     } finally {
@@ -117,6 +119,7 @@ describe("resolveEffectiveOptions", () => {
         readablePaths: [readable],
         passEnv: ["TOKEN"],
         deniedPaths: [".env"],
+        machServiceAllowlist: ["com.example.custom"],
         unsandboxedCommands: ["git push *"],
       });
       const result = resolve(f);
@@ -128,6 +131,7 @@ describe("resolveEffectiveOptions", () => {
       expect(result.options.readablePaths).toEqual([readable]);
       expect(result.options.passEnv).toEqual(["TOKEN"]);
       expect(result.options.deniedPaths).toEqual([path.join(f.workspace, ".env")]);
+      expect(result.options.machServiceAllowlist).toEqual(["com.example.custom"]);
       expect(result.options.unsandboxedCommands).toEqual(["git push *"]);
     } finally {
       fs.rmSync(f.root, { recursive: true, force: true });
@@ -288,6 +292,7 @@ describe("capBySystem", () => {
         writablePaths: ["/a", "/b"],
         readablePaths: ["/r1", "/r2"],
         passEnv: ["TOKEN", "OTHER"],
+        machServiceAllowlist: ["com.example.a", "com.example.b"],
         webfetch: "allow",
       },
       "/tmp"
@@ -300,6 +305,7 @@ describe("capBySystem", () => {
         writablePaths: ["/a"],
         readablePaths: ["/r2"],
         passEnv: ["TOKEN"],
+        machServiceAllowlist: ["com.example.b"],
         webfetch: "deny",
       },
       "/tmp"
@@ -312,6 +318,7 @@ describe("capBySystem", () => {
     expect(capped.writablePaths).toEqual(["/a"]);
     expect(capped.readablePaths).toEqual(["/r2"]);
     expect(capped.passEnv).toEqual(["TOKEN"]);
+    expect(capped.machServiceAllowlist).toEqual(["com.example.b"]);
     expect(capped.webfetch).toBe("deny");
   });
 

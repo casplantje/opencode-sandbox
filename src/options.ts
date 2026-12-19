@@ -23,6 +23,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const HOST_LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+const MACH_SERVICE_NAME = /^[A-Za-z0-9][A-Za-z0-9._@-]*$/;
 
 function stringList(value: unknown): string[] | undefined {
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) return undefined;
@@ -126,6 +127,24 @@ export function parseOptionsSafe(raw: unknown, cwd: string): ParsedOptions {
     for (const value of deniedValues) {
       if (value.trim() === "") continue;
       deniedPaths.add(expandPath(value, cwd));
+    }
+  }
+
+  const machServiceAllowlist = new Set<string>();
+  if (record.machServiceAllowlist !== undefined) {
+    present.add("machServiceAllowlist");
+    const entries = stringList(record.machServiceAllowlist);
+    if (entries === undefined) {
+      errors.push("machServiceAllowlist must be an array of Mach service names");
+    } else {
+      for (const [index, value] of entries.entries()) {
+        const normalized = value.trim();
+        if (!MACH_SERVICE_NAME.test(normalized)) {
+          errors.push(`machServiceAllowlist entry ${index + 1} is not a valid Mach service name`);
+          continue;
+        }
+        machServiceAllowlist.add(normalized);
+      }
     }
   }
 
@@ -237,6 +256,7 @@ export function parseOptionsSafe(raw: unknown, cwd: string): ParsedOptions {
       webfetch,
       webfetchAllowlist: [...webfetchAllowlist],
       deniedPaths: [...deniedPaths],
+      machServiceAllowlist: [...machServiceAllowlist],
       unsandboxedCommands: [...unsandboxedCommands],
     },
     errors,

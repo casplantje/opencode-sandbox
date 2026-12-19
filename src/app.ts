@@ -371,6 +371,7 @@ export async function createSandbox(ctx: V2Context, options: SandboxOptions): Pr
       toolGuard,
       webfetch: options.webfetch,
       webfetchAllowlist: options.webfetchAllowlist.length,
+      machServiceAllowlist: options.machServiceAllowlist.length,
       workspace: layout.workspace,
       wsl,
       protectedPaths: layout.protectedPaths.length,

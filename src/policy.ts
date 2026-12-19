@@ -39,6 +39,7 @@ const KNOWN_KEYS = new Set([
   "webfetch",
   "webfetchAllowlist",
   "deniedPaths",
+  "machServiceAllowlist",
   "unsandboxedCommands",
 ]);
 
@@ -234,6 +235,7 @@ export function capBySystem(user: SandboxOptions, system: SandboxOptions): Sandb
     webfetch: webfetch.webfetch,
     webfetchAllowlist: webfetch.allowlist,
     deniedPaths: [...new Set([...user.deniedPaths, ...system.deniedPaths])],
+    machServiceAllowlist: intersect(user.machServiceAllowlist, system.machServiceAllowlist),
     unsandboxedCommands: intersect(user.unsandboxedCommands, system.unsandboxedCommands),
   };
 }
@@ -303,6 +305,9 @@ function tighten(
   }
   if (present.has("deniedPaths") && plugin.deniedPaths.length > 0) {
     warnings.push(trustedOnlyWarning("deniedPaths", userPath));
+  }
+  if (present.has("machServiceAllowlist") && plugin.machServiceAllowlist.length > 0) {
+    warnings.push(widenWarning("machServiceAllowlist", userPath));
   }
   if (present.has("unsandboxedCommands") && plugin.unsandboxedCommands.length > 0) {
     warnings.push(widenWarning("unsandboxedCommands", userPath));
